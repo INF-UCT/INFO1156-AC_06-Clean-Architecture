@@ -1,28 +1,17 @@
-import {
-    BadRequestException,
-    Injectable,
-    NotFoundException,
-} from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { CreateCommentDto } from "@/posts/posts.dtos"
-import { ModerationService } from "@/moderation/moderation.service"
-import { PostsService } from "@/posts/posts.service"
-import { PrismaService } from "@/shared/prisma.service"
+import { AddCommentUseCase } from "@/comments/application/use-cases/add-comment.use-case"
+import { GetCommentsByPostUseCase } from "@/comments/application/use-cases/get-comments-by-post.use-case"
 
 @Injectable()
 export class CommentsService {
     constructor(
-        private readonly prisma: PrismaService,
-        private readonly postsService: PostsService,
-        private readonly moderationService: ModerationService,
+        private readonly addCommentUseCase: AddCommentUseCase,
+        private readonly getCommentsByPostUseCase: GetCommentsByPostUseCase,
     ) {}
 
     async listByPostId(postId: string) {
-        await this.assertPostExists(postId)
-
-        const comments = await this.prisma.comment.findMany({
-            where: { postId },
-            orderBy: { createdAt: "desc" },
-        })
+        const comments = await this.getCommentsByPostUseCase.execute(postId)
 
         return {
             total_comments: comments.length,
@@ -31,28 +20,9 @@ export class CommentsService {
     }
 
     async create(postId: string, data: CreateCommentDto) {
-        await this.assertPostExists(postId)
-
-        const moderation = await this.moderationService.moderate(data.content)
-        if (!moderation.approved) {
-            throw new BadRequestException(
-                moderation.reason ?? "Comentario bloqueado por moderación",
-            )
-        }
-
-        return this.prisma.comment.create({
-            data: {
-                postId,
-                content: data.content,
-                source: "comments-module",
-            },
+        return this.addCommentUseCase.execute({
+            postId,
+            content: data.content,
         })
-    }
-
-    private async assertPostExists(postId: string) {
-        const post = await this.postsService.findById(postId)
-        if (!post) {
-            throw new NotFoundException("Post no encontrado")
-        }
     }
 }
