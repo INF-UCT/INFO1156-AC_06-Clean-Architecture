@@ -11,30 +11,16 @@ export class GetFeedUseCase {
     ) {}
 
     async execute(mode: string, categoryId?: string) {
-        const feedPosts = await this.postRepository.getFeedPosts(categoryId)
-        
-        const mappedPosts = feedPosts.map((post: any) => ({
-            id: post.id,
-            title: post.title,
-            description: post.description,
-            imageUrl: post.imageUrl,
-            categoryId: post.categoryId,
-            category: post.category?.name ?? null,
-            createdAt: post.createdAt,
-            updatedAt: post.updatedAt,
-            likesCount: post.likes.reduce((sum: number, l: any) => sum + l.weight, 0),
-            commentsCount: post.comments.length,
-            relevanceScore: 0,
-        }))
+        const feedRows = await this.postRepository.getFeedPosts(categoryId)
 
-        const rankedPosts = this.feedRankingFactory
+        const ranked = this.feedRankingFactory
             .forMode(mode)
-            .rank(mappedPosts)
+            .rank(feedRows)
 
         return {
             mode,
-            count: rankedPosts.length,
-            rows: rankedPosts,
+            count: ranked.length,
+            rows: ranked,
         }
     }
 }

@@ -8,6 +8,6 @@ export class LikesController {
 
     @Post()
     create(@Param("id") postId: string, @Body() body: AddLikeDto) {
-        return this.addLikeUseCase.execute(postId, body)
+        return this.addLikeUseCase.execute(postId, body.reactionType, body.weight)
     }
 }

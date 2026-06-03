@@ -14,20 +14,53 @@ export class PrismaPostRepository implements IPostRepository {
         return this.toDomain(prismaPost)
     }
 
-    async findAll(): Promise<any[]> {
-        return this.prisma.post.findMany({
+    async findAll(): Promise<Post[]> {
+        const prismaPosts = await this.prisma.post.findMany({
             orderBy: { createdAt: "desc" },
         })
+        return prismaPosts.map((p) => this.toDomain(p))
     }
 
-    async findById(id: string): Promise<any> {
-        return this.prisma.post.findUnique({ where: { id } })
+    async findById(id: string): Promise<Post | null> {
+        const prismaPost = await this.prisma.post.findUnique({ where: { id } })
+        return prismaPost ? this.toDomain(prismaPost) : null
     }
 
     async getFeedPosts(categoryId?: string): Promise<FeedPost[]> {
-        return this.prisma.post.findMany({
+        const prismaPosts = await this.prisma.post.findMany({
             where: categoryId ? { categoryId } : undefined,
             include: { comments: true, likes: true, category: true },
         })
+        return prismaPosts.map((p) => this.toFeedPost(p))
+    }
+
+    private toDomain(prismaPost: any): Post {
+        return new Post(
+            prismaPost.id,
+            prismaPost.title,
+            prismaPost.description,
+            prismaPost.imageUrl,
+            prismaPost.categoryId ?? null,
+            prismaPost.createdAt,
+            prismaPost.updatedAt,
+            0,
+            0,
+        )
+    }
+
+    private toFeedPost(p: any): FeedPost {
+        return new FeedPost(
+            p.id,
+            p.title,
+            p.description,
+            p.imageUrl,
+            p.categoryId ?? null,
+            p.category?.name ?? null,
+            p.createdAt,
+            p.updatedAt,
+            p.likes.reduce((sum: number, l: any) => sum + l.weight, 0),
+            p.comments.length,
+            0,
+        )
     }
 }

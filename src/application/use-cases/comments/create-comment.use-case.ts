@@ -4,7 +4,6 @@ import { ModerationRejectedError } from "@/domain/errors/moderation-rejected.err
 import { ICommentRepository } from "@/domain/repositories/icomment.repository"
 import { IPostRepository } from "@/domain/repositories/ipost.repository"
 import { IModerationService } from "@/domain/services/imoderation.service"
-import { CreateCommentDto } from "@/presentation/dtos/posts.dtos"
 
 @Injectable()
 export class CreateCommentUseCase {
@@ -17,19 +16,19 @@ export class CreateCommentUseCase {
         private readonly moderationService: IModerationService
     ) {}
 
-    async execute(postId: string, data: CreateCommentDto) {
+    async execute(postId: string, content: string) {
         const post = await this.postRepository.findById(postId)
         if (!post) {
             throw new PostNotFoundError()
         }
 
-        const moderation = await this.moderationService.moderate(data.content)
+        const moderation = await this.moderationService.moderate(content)
         if (!moderation.approved) {
             throw new ModerationRejectedError(
                 moderation.reason ?? "Comentario bloqueado por moderación",
             )
         }
 
-        return this.commentRepository.create(postId, data.content, "comments-module")
+        return this.commentRepository.create(postId, content, "comments-module")
     }
 }

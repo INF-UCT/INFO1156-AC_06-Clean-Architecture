@@ -1,5 +1,7 @@
+import { Comment } from "@/domain/entities/comment.entity"
+
 export interface ICommentRepository {
-    listByPostId(postId: string): Promise<any[]>
-    create(postId: string, content: string, source: string): Promise<any>
+    listByPostId(postId: string): Promise<Comment[]>
+    create(postId: string, content: string, source: string): Promise<Comment>
 }
 export const ICommentRepository = 'ICommentRepository'
