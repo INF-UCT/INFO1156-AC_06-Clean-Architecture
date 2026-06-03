@@ -1,0 +1,27 @@
+import { Injectable, Inject, BadRequestException } from "@nestjs/common"
+import { IPostRepository } from "@/domain/repositories/ipost.repository"
+import { IModerationService } from "@/domain/services/imoderation.service"
+import { CreatePostDto } from "@/presentation/dtos/posts.dtos"
+
+@Injectable()
+export class CreatePostUseCase {
+    constructor(
+        @Inject(IPostRepository)
+        private readonly postRepository: IPostRepository,
+        @Inject(IModerationService)
+        private readonly moderationService: IModerationService
+    ) {}
+
+    async execute(data: CreatePostDto) {
+        const text = `${data.title} ${data.description}`
+        const moderation = await this.moderationService.moderate(text)
+
+        if (!moderation.approved) {
+            throw new BadRequestException(
+                moderation.reason ?? "Post bloqueado por moderación",
+            )
+        }
+
+        return await this.postRepository.create(data)
+    }
+}
