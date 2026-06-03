@@ -11,8 +11,6 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         const categories = await this.prisma.category.findMany({
             orderBy: { name: "asc" },
         })
-        return categories.map(
-            (c) => new CategoryEntity(c.id, c.name, c.slug),
-        )
+        return categories.map((c) => new CategoryEntity(c.id, c.name, c.slug))
     }
 }

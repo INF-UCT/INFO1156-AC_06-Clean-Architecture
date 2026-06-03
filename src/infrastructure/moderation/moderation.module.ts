@@ -10,6 +10,6 @@ import { PrismaProhibitedWordRepository } from "@/infrastructure/persistence/pri
             useClass: PrismaProhibitedWordRepository,
         },
     ],
-    exports: [ModerateContentUseCase],
+    exports: [ModerateContentUseCase, "IProhibitedWordRepository"],
 })
 export class ModerationModule {}

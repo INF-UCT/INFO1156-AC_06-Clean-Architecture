@@ -4,9 +4,7 @@ import { ProhibitedWordEntity } from "@/domain/entities/prohibited-word.entity"
 import { PrismaService } from "./prisma.service"
 
 @Injectable()
-export class PrismaProhibitedWordRepository
-    implements IProhibitedWordRepository
-{
+export class PrismaProhibitedWordRepository implements IProhibitedWordRepository {
     constructor(private readonly prisma: PrismaService) {}
 
     async findAll(): Promise<ProhibitedWordEntity[]> {
@@ -15,12 +13,7 @@ export class PrismaProhibitedWordRepository
         })
         return words.map(
             (w) =>
-                new ProhibitedWordEntity(
-                    w.id,
-                    w.word,
-                    w.category,
-                    w.createdAt,
-                ),
+                new ProhibitedWordEntity(w.id, w.word, w.category, w.createdAt),
         )
     }
 
@@ -56,9 +49,7 @@ export class PrismaProhibitedWordRepository
                 "code" in err &&
                 (err as { code: string }).code === "P2025"
             ) {
-                throw new NotFoundException(
-                    "Palabra prohibida no encontrada",
-                )
+                throw new NotFoundException("Palabra prohibida no encontrada")
             }
             throw err
         }

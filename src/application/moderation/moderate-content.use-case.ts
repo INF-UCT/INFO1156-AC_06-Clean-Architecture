@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Inject } from "@nestjs/common"
 import { IProhibitedWordRepository } from "@/domain/ports/prohibited-word.repository"
 import { ModerationResult } from "@/domain/value-objects/moderation-result"
 
@@ -10,6 +10,7 @@ const buildFuzzyRegex = (word: string) => {
 @Injectable()
 export class ModerateContentUseCase {
     constructor(
+        @Inject("IProhibitedWordRepository")
         private readonly wordRepo: IProhibitedWordRepository,
     ) {}
 
