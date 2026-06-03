@@ -331,4 +331,4 @@ La refactorización aplicó Clean Architecture al servidor mediante cuatro decis
 
 El patrón Strategy se aplicó específicamente para el ordenamiento del feed, permitiendo agregar nuevos modos de ordenamiento sin modificar el código existente. Los patrones Facade y Observer fueron evaluados pero descartados por resultar redundantes o anticipar complejidad innecesaria para el alcance actual del proyecto.
 
-La funcionalidad del sistema se mantiene idéntica: los mismos endpoints, las mismas validaciones y las mismas respuestas. El cambio es exclusivamente arquitectónico.
+La funcionalidad del sistema se mantiene idéntica: los mismos endpoints, las mismas validaciones y las mismas respuestas. El cambio es exclusivamente arquitectónico
