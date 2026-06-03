@@ -1,4 +1,5 @@
-import { Injectable, Inject, NotFoundException } from "@nestjs/common"
+import { Injectable, Inject } from "@nestjs/common"
+import { PostNotFoundError } from "@/domain/errors/post-not-found.error"
 import { ICommentRepository } from "@/domain/repositories/icomment.repository"
 import { IPostRepository } from "@/domain/repositories/ipost.repository"
 
@@ -14,7 +15,7 @@ export class ListCommentsUseCase {
     async execute(postId: string) {
         const post = await this.postRepository.findById(postId)
         if (!post) {
-            throw new NotFoundException("Post no encontrado")
+            throw new PostNotFoundError()
         }
 
         const comments = await this.commentRepository.listByPostId(postId)

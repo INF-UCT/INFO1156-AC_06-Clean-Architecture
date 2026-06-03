@@ -6,6 +6,8 @@ import { NestFactory } from "@nestjs/core"
 import { NestExpressApplication } from "@nestjs/platform-express"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
 
+import { GlobalExceptionFilter } from "@/presentation/filters/global-exception.filter"
+
 async function bootstrap() {
     const app = await NestFactory.create<NestExpressApplication>(AppModule)
 
@@ -22,6 +24,8 @@ async function bootstrap() {
         }),
     )
 
+    app.useGlobalFilters(new GlobalExceptionFilter())
+    
     const config = new DocumentBuilder()
         .setTitle("NestJS AC_06 - Clean Architecture")
         .setDescription(

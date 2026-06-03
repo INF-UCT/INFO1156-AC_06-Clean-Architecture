@@ -1,4 +1,6 @@
-import { Injectable, Inject, NotFoundException, BadRequestException } from "@nestjs/common"
+import { Injectable, Inject } from "@nestjs/common"
+import { PostNotFoundError } from "@/domain/errors/post-not-found.error"
+import { ModerationRejectedError } from "@/domain/errors/moderation-rejected.error"
 import { ICommentRepository } from "@/domain/repositories/icomment.repository"
 import { IPostRepository } from "@/domain/repositories/ipost.repository"
 import { IModerationService } from "@/domain/services/imoderation.service"
@@ -18,12 +20,12 @@ export class CreateCommentUseCase {
     async execute(postId: string, data: CreateCommentDto) {
         const post = await this.postRepository.findById(postId)
         if (!post) {
-            throw new NotFoundException("Post no encontrado")
+            throw new PostNotFoundError()
         }
 
         const moderation = await this.moderationService.moderate(data.content)
         if (!moderation.approved) {
-            throw new BadRequestException(
+            throw new ModerationRejectedError(
                 moderation.reason ?? "Comentario bloqueado por moderación",
             )
         }

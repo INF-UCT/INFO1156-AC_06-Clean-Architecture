@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
+import { ProhibitedWordNotFoundError } from "@/domain/errors/prohibited-word-not-found.error"
 import { PrismaService } from "@/shared/prisma.service"
 import { IProhibitedWordRepository } from "@/domain/repositories/iprohibited-word.repository"
 
@@ -21,7 +22,7 @@ export class PrismaProhibitedWordRepository implements IProhibitedWordRepository
             return await this.prisma.prohibitedWord.delete({ where: { id } })
         } catch (err: any) {
             if (err.code === "P2025") {
-                throw new NotFoundException("Palabra prohibida no encontrada")
+                throw new ProhibitedWordNotFoundError()
             }
             throw err
         }
