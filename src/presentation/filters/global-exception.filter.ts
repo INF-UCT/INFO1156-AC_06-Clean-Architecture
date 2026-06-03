@@ -46,10 +46,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         }
 
         if (exception instanceof HttpException) {
-            return response.status(exception.getStatus()).json({
-                statusCode: exception.getStatus(),
-                message: exception.message,
-            })
+            const res = exception.getResponse()
+            return response.status(exception.getStatus()).json(
+                typeof res === "string" ? { statusCode: exception.getStatus(), message: res } : res,
+            )
         }
 
         return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
