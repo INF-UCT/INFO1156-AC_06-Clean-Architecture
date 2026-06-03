@@ -1,9 +1,11 @@
+import { APP_FILTER } from "@nestjs/core"
 import { Module } from "@nestjs/common"
-import { CategoriesModule } from "@/categories/categories.module"
-import { CommentsModule } from "@/comments/comments.module"
-import { LikesModule } from "@/likes/likes.module"
-import { ModerationModule } from "@/moderation/moderation.module"
-import { PostsModule } from "@/posts/posts.module"
+import { GlobalExceptionFilter } from "@/presentation/filters/global-exception.filter"
+import { CategoriesModule } from "@/infrastructure/modules/categories.module"
+import { CommentsModule } from "@/infrastructure/modules/comments.module"
+import { LikesModule } from "@/infrastructure/modules/likes.module"
+import { ModerationModule } from "@/infrastructure/modules/moderation.module"
+import { PostsModule } from "@/infrastructure/modules/posts.module"
 import { PrismaModule } from "@/shared/prisma.module"
 
 @Module({
@@ -14,6 +16,12 @@ import { PrismaModule } from "@/shared/prisma.module"
         CommentsModule,
         LikesModule,
         ModerationModule,
+    ],
+    providers: [
+        {
+            provide: APP_FILTER,
+            useClass: GlobalExceptionFilter,
+        },
     ],
 })
 export class AppModule {}
