@@ -1,4 +1,5 @@
-import { Injectable, Inject, BadRequestException } from "@nestjs/common"
+import { Injectable, Inject } from "@nestjs/common"
+import { ModerationRejectedError } from "@/domain/errors/moderation-rejected.error"
 import { IPostRepository } from "@/domain/repositories/ipost.repository"
 import { IModerationService } from "@/domain/services/imoderation.service"
 import { CreatePostDto } from "@/presentation/dtos/posts.dtos"
@@ -17,7 +18,7 @@ export class CreatePostUseCase {
         const moderation = await this.moderationService.moderate(text)
 
         if (!moderation.approved) {
-            throw new BadRequestException(
+            throw new ModerationRejectedError(
                 moderation.reason ?? "Post bloqueado por moderación",
             )
         }
