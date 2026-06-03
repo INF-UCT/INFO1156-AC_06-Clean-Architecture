@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "@/shared/prisma.service"
+import { ICategoryRepository } from "@/domain/repositories/icategory.repository"
 
 @Injectable()
-export class CategoriesService {
+export class PrismaCategoryRepository implements ICategoryRepository {
     constructor(private readonly prisma: PrismaService) {}
 
-    findAll() {
+    async findAll(): Promise<any[]> {
         return this.prisma.category.findMany({ orderBy: { name: "asc" } })
     }
 }
