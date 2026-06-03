@@ -17,6 +17,6 @@ export class CommentsController {
 
     @Post()
     create(@Param("id") postId: string, @Body() body: CreateCommentDto) {
-        return this.createCommentUseCase.execute(postId, body)
+        return this.createCommentUseCase.execute(postId, body.content)
     }
 }
