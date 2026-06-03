@@ -3,6 +3,7 @@ import { CreatePostDto, FeedQueryDto } from "@/presentation/dtos/posts.dtos"
 import { CreatePostUseCase } from "@/application/use-cases/posts/create-post.use-case"
 import { FindAllPostsUseCase } from "@/application/use-cases/posts/find-all-posts.use-case"
 import { GetFeedUseCase } from "@/application/use-cases/posts/get-feed.use-case"
+import {PostCreateInput} from "@/domain/entities/post-create-input.entity";
 
 @Controller("api/posts")
 export class PostsController {
@@ -14,7 +15,8 @@ export class PostsController {
 
     @Post()
     async create(@Body() body: CreatePostDto) {
-        const created = await this.createPostUseCase.execute(body)
+        const input = new PostCreateInput(body.title, body.description, body.imageUrl, body.categoryId)
+        const created = await this.createPostUseCase.execute(input)
 
         return {
             ok: true,

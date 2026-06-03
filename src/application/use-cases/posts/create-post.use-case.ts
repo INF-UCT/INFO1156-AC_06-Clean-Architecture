@@ -3,6 +3,8 @@ import { ModerationRejectedError } from "@/domain/errors/moderation-rejected.err
 import { IPostRepository } from "@/domain/repositories/ipost.repository"
 import { IModerationService } from "@/domain/services/imoderation.service"
 import { CreatePostDto } from "@/presentation/dtos/posts.dtos"
+import {PostCreateInput} from "@/domain/entities/post-create-input.entity";
+import {Post} from "@/domain/entities/post.entity";
 
 @Injectable()
 export class CreatePostUseCase {
@@ -13,7 +15,7 @@ export class CreatePostUseCase {
         private readonly moderationService: IModerationService
     ) {}
 
-    async execute(data: CreatePostDto) {
+    async execute(data: PostCreateInput): Promise<Post> {
         const text = `${data.title} ${data.description}`
         const moderation = await this.moderationService.moderate(text)
 
