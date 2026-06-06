@@ -1,13 +1,16 @@
 import { Module } from "@nestjs/common"
 import { FeedRankingStrategyFactory } from "@/posts/feed-ranking.strategy"
-import { ModerationModule } from "@/moderation/moderation.module"
-import { PostsController } from "@/posts/posts.controller"
-import { PostsService } from "@/posts/posts.service"
 
+/**
+ * PostsModule: Proporciona solo la estrategia de feed ranking
+ * 
+ * NOTA: 
+ * - PostsService está deprecated (usar use cases en application layer)
+ * - PostsController está deprecated (usar HttpModule)
+ * - Lógica de negocio está en src/application/use-cases/posts/
+ */
 @Module({
-    imports: [ModerationModule],
-    controllers: [PostsController],
-    providers: [PostsService, FeedRankingStrategyFactory],
-    exports: [PostsService],
+    providers: [FeedRankingStrategyFactory],
+    exports: [FeedRankingStrategyFactory],
 })
 export class PostsModule {}
