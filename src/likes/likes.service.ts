@@ -1,17 +1,19 @@
-import {
-    BadRequestException,
-    Injectable,
-    NotFoundException,
-} from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { AddLikeDto } from "@/posts/posts.dtos"
-import { PostsService } from "@/posts/posts.service"
-import { PrismaService } from "@/shared/prisma.service"
+import { I_POST_REPOSITORY, IPostRepository } from "@/posts/posts.repository"
+import {
+    BusinessRuleViolationError,
+    ResourceNotFoundError,
+} from "@/shared/domain-errors"
+import { I_LIKE_REPOSITORY, ILikeRepository } from "./likes.repository"
 
 @Injectable()
 export class LikesService {
     constructor(
-        private readonly prisma: PrismaService,
-        private readonly postsService: PostsService,
+        @Inject(I_LIKE_REPOSITORY)
+        private readonly likeRepository: ILikeRepository,
+        @Inject(I_POST_REPOSITORY)
+        private readonly postRepository: IPostRepository,
     ) {}
 
     async create(postId: string, data: AddLikeDto) {
@@ -20,24 +22,22 @@ export class LikesService {
         const weight = data.weight ?? 1
 
         if (weight < 1) {
-            throw new BadRequestException("El peso debe ser al menos 1")
+            throw new BusinessRuleViolationError("El peso debe ser al menos 1")
         }
 
-        return this.prisma.like.create({
-            data: {
-                postId,
-                reactionType: data.reactionType ?? "like",
-                weight,
-                source: "likes-module",
-            },
+        return this.likeRepository.create({
+            postId,
+            reactionType: data.reactionType ?? "like",
+            weight,
+            source: "likes-module",
         })
     }
 
     private async assertPostExists(postId: string) {
-        const post = await this.postsService.findById(postId)
+        const post = await this.postRepository.findById(postId)
 
         if (!post) {
-            throw new NotFoundException("Post no encontrado")
+            throw new ResourceNotFoundError("Post no encontrado")
         }
     }
 }

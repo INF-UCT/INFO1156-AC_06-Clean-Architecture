@@ -1,12 +1,14 @@
-import { BadRequestException, Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { CreatePostDto } from "@/posts/posts.dtos"
 import { ModerationService } from "@/moderation/moderation.service"
-import { PrismaService } from "@/shared/prisma.service"
+import { BusinessRuleViolationError } from "@/shared/domain-errors"
+import { I_POST_REPOSITORY, IPostRepository } from "./posts.repository"
 
 @Injectable()
 export class PostsService {
     constructor(
-        private readonly prisma: PrismaService,
+        @Inject(I_POST_REPOSITORY)
+        private readonly postRepository: IPostRepository,
         private readonly moderationService: ModerationService,
     ) {}
 
@@ -15,42 +17,23 @@ export class PostsService {
         const moderation = await this.moderationService.moderate(text)
 
         if (!moderation.approved) {
-            throw new BadRequestException(
+            throw new BusinessRuleViolationError(
                 moderation.reason ?? "Post bloqueado por moderación",
             )
         }
 
-        return await this.prisma.post.create({ data })
+        return await this.postRepository.create(data)
     }
 
     findAll() {
-        return this.prisma.post.findMany({
-            orderBy: { createdAt: "desc" },
-        })
+        return this.postRepository.findAll()
     }
 
     findById(id: string) {
-        return this.prisma.post.findUnique({ where: { id } })
+        return this.postRepository.findById(id)
     }
 
     async getFeedPosts(categoryId?: string) {
-        const posts = await this.prisma.post.findMany({
-            where: categoryId ? { categoryId } : undefined,
-            include: { comments: true, likes: true, category: true },
-        })
-
-        return posts.map((post) => ({
-            id: post.id,
-            title: post.title,
-            description: post.description,
-            imageUrl: post.imageUrl,
-            categoryId: post.categoryId,
-            category: post.category?.name ?? null,
-            createdAt: post.createdAt,
-            updatedAt: post.updatedAt,
-            likesCount: post.likes.reduce((sum, l) => sum + l.weight, 0),
-            commentsCount: post.comments.length,
-            relevanceScore: 0,
-        }))
+        return this.postRepository.getFeedPosts(categoryId)
     }
 }

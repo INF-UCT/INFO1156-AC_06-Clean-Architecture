@@ -1,28 +1,27 @@
-import {
-    BadRequestException,
-    Injectable,
-    NotFoundException,
-} from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { CreateCommentDto } from "@/posts/posts.dtos"
 import { ModerationService } from "@/moderation/moderation.service"
-import { PostsService } from "@/posts/posts.service"
-import { PrismaService } from "@/shared/prisma.service"
+import { I_POST_REPOSITORY, IPostRepository } from "@/posts/posts.repository"
+import {
+    BusinessRuleViolationError,
+    ResourceNotFoundError,
+} from "@/shared/domain-errors"
+import { I_COMMENT_REPOSITORY, ICommentRepository } from "./comments.repository"
 
 @Injectable()
 export class CommentsService {
     constructor(
-        private readonly prisma: PrismaService,
-        private readonly postsService: PostsService,
+        @Inject(I_COMMENT_REPOSITORY)
+        private readonly commentRepository: ICommentRepository,
+        @Inject(I_POST_REPOSITORY)
+        private readonly postRepository: IPostRepository,
         private readonly moderationService: ModerationService,
     ) {}
 
     async listByPostId(postId: string) {
         await this.assertPostExists(postId)
 
-        const comments = await this.prisma.comment.findMany({
-            where: { postId },
-            orderBy: { createdAt: "desc" },
-        })
+        const comments = await this.commentRepository.listByPostId(postId)
 
         return {
             total_comments: comments.length,
@@ -35,24 +34,22 @@ export class CommentsService {
 
         const moderation = await this.moderationService.moderate(data.content)
         if (!moderation.approved) {
-            throw new BadRequestException(
+            throw new BusinessRuleViolationError(
                 moderation.reason ?? "Comentario bloqueado por moderación",
             )
         }
 
-        return this.prisma.comment.create({
-            data: {
-                postId,
-                content: data.content,
-                source: "comments-module",
-            },
+        return this.commentRepository.create({
+            postId,
+            content: data.content,
+            source: "comments-module",
         })
     }
 
     private async assertPostExists(postId: string) {
-        const post = await this.postsService.findById(postId)
+        const post = await this.postRepository.findById(postId)
         if (!post) {
-            throw new NotFoundException("Post no encontrado")
+            throw new ResourceNotFoundError("Post no encontrado")
         }
     }
 }
